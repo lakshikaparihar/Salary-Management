@@ -2,4 +2,7 @@ from sqlalchemy.orm import DeclarativeBase
 
 
 class Base(DeclarativeBase):
-    pass
+    """Shared SQLAlchemy declarative base for all ORM models."""
+
+
+metadata = Base.metadata
