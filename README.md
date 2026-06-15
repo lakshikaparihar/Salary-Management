@@ -6,6 +6,7 @@ Web-based salary management software for ACME's HR team.
 
 - [Requirements](docs/requirements.md)
 - [Low-Level Design](docs/low-level-design.md)
+- [Tradeoffs And Design Decisions](docs/tradeoff.md)
 
 ## Preferred Stack
 

@@ -46,13 +46,17 @@ flowchart LR
     end
 
     subgraph Backend[Backend: FastAPI]
-        Routers[API Routers]
-        Schemas[Pydantic Schemas]
-        Services[Business Services]
-        Repositories[Database Repositories]
-        Routers --> Schemas
-        Routers --> Services
-        Services --> Repositories
+        EmployeesApi[api employees]
+        DepartmentsApi[api departments]
+        CountriesApi[api countries]
+        Services[service.py per feature]
+        Helpers[helper.py for pure logic]
+        Schemas[Pydantic schemas]
+        EmployeesApi --> Services
+        DepartmentsApi --> Services
+        CountriesApi --> Services
+        Services --> Helpers
+        Services --> Schemas
     end
 
     subgraph Database[PostgreSQL]
@@ -61,10 +65,12 @@ flowchart LR
         Countries[countries]
     end
 
-    ApiClient --> Routers
-    Repositories --> Employees
-    Repositories --> Departments
-    Repositories --> Countries
+    ApiClient --> EmployeesApi
+    ApiClient --> DepartmentsApi
+    ApiClient --> CountriesApi
+    Services --> Employees
+    Services --> Departments
+    Services --> Countries
 
     Seed[Seed Script: 10000 Employees] --> Database
     Tests[Automated Tests] --> Backend
@@ -78,10 +84,10 @@ HR Manager
     -> dashboard, employee directory, filters, table, forms, insight cards
     -> typed API client
       -> FastAPI backend
-        -> API routers
+        -> api/employees, api/departments, api/countries
         -> Pydantic validation schemas
-        -> business services
-        -> database repositories
+        -> feature service.py modules
+        -> helper.py modules for pure logic
           -> PostgreSQL tables: employees, departments, countries
 
 Seed script writes 10,000 employees into PostgreSQL.
@@ -90,10 +96,10 @@ Automated tests cover backend services and API behavior.
 
 ## Backend Modules
 
-- **API routers**
-  - `employees`: list, search, filter, create, update, delete, and fetch employee records.
-  - `salary_insights`: return aggregate compensation metrics and grouped summaries.
-  - `metadata`: return filter options such as departments, countries, levels, and currencies.
+- **API folders**
+  - `employees`: list, search, filter, create, update, delete, fetch employee records, and salary insights.
+  - `departments`: list departments for employee forms, filters, and grouped reporting.
+  - `countries`: list countries for employee forms, filters, currencies, and grouped reporting.
 
 - **Schemas and validation**
   - Validate required employee fields.
@@ -102,13 +108,12 @@ Automated tests cover backend services and API behavior.
   - Return consistent error responses for invalid requests.
 
 - **Services**
-  - Hold business rules for salary calculations, filtering behavior, and update workflows.
-  - Keep controllers thin so API routes stay easy to read.
+  - Hold database interaction, business rules, filtering behavior, and update workflows.
+  - Keep handlers thin so API routes stay easy to read.
 
-- **Repositories**
-  - Encapsulate SQL queries and persistence details.
-  - Provide paginated employee queries and aggregate salary queries.
-  - Keep database access separate from business logic.
+- **Helpers**
+  - Hold pure functions for salary summaries, pagination parsing, and reusable query helpers.
+  - Keep calculation logic easy to unit test.
 
 ## Core Data Model
 
@@ -156,11 +161,23 @@ Automated tests cover backend services and API behavior.
 - `DELETE /api/employees/{employee_id}`
   - Delete or deactivate an employee salary record.
 
-- `GET /api/salary-insights`
+- `GET /api/employees/insights`
   - Return total payroll, average salary, median salary, min/max salary, and grouped summaries.
 
-- `GET /api/metadata`
-  - Return supported departments, countries, currencies, levels, and statuses for filters and forms.
+- `GET /api/employees/insights/by-department`
+  - Return headcount and salary summaries grouped by department.
+
+- `GET /api/employees/insights/by-country`
+  - Return headcount and salary summaries grouped by country.
+
+- `GET /api/employees/insights/by-level`
+  - Return headcount and salary summaries grouped by level.
+
+- `GET /api/departments`
+  - Return departments for filters and employee forms.
+
+- `GET /api/countries`
+  - Return countries and default currencies for filters and employee forms.
 
 ## Performance Considerations
 
