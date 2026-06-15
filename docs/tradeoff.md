@@ -9,6 +9,7 @@ This document records the product and engineering tradeoffs made during the buil
 **Why this is a good fit:**
 
 - Python is readable and strong for data-heavy business logic such as salary calculations and seed scripts.
+- Python is readable and strong for data-heavy business logic such as salary calculations and seed scripts. We use Faker for the seed generator.
 - FastAPI gives typed request validation, clear API structure, and generated OpenAPI documentation with low framework overhead.
 - PostgreSQL is a production-grade relational database that supports filtering, sorting, pagination, indexes, and aggregate salary queries.
 - Next.js gives a maintainable React structure for an operational HR dashboard.
